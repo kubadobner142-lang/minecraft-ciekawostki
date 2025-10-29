@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciekawostki o Minecraft 🎮</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #006400, #00aa55);
+    background-size: 300% 300%;
+    animation: bgmove 10s ease infinite;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+
+  @keyframes bgmove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  header {
+    background: rgba(0, 0, 0, 0.6);
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    margin-bottom: 0.5rem;
+    color: #00ff7f;
+    text-shadow: 0 0 10px #00ff7f;
+  }
+
+  p.subtitle {
+    color: #ccc;
+    font-size: 1.2rem;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: rgba(0,0,0,0.5);
+    border-radius: 15px;
+  }
+
+  .buttons {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  button {
+    background-color: #2ecc71;
+    border: none;
+    color: white;
+    font-size: 1rem;
+    padding: 0.8rem 1.3rem;
+    margin: 0.4rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  button:hover {
+    background-color: #27ae60;
+    transform: scale(1.05);
+  }
+
+  .fact-box {
+    text-align: center;
+    display: none;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .fact-box img {
+    width: 60%;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #000;
+    margin-bottom: 1rem;
+  }
+
+  .fact-text {
+    font-size: 1.2rem;
+    background-color: rgba(0,0,0,0.6);
+    padding: 1rem;
+    border-radius: 10px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .all-facts {
+    display: none;
+    margin-top: 2rem;
+  }
+
+  .fact-card {
+    background-color: rgba(0, 0, 0, 0.4);
+    border-left: 5px solid #00ff7f;
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 8px;
+  }
+
+  footer {
+    text-align: center;
+    color: #ccc;
+    padding: 1rem;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Ciekawostki o Minecraft</h1>
+    <p class="subtitle">Kliknij kategorię, by odkryć losową ciekawostkę i obrazek!</p>
+  </header>
+
+  <main>
+    <div class="buttons">
+      <button onclick="showFact('mobs')">🦊 Moby</button>
+      <button onclick="showFact('blocks')">🧱 Bloki</button>
+      <button onclick="showFact('biomes')">🌲 Biomy</button>
+      <button onclick="showFact('history')">📜 Historia</button>
+      <button onclick="showFact('items')">⚔️ Przedmioty</button>
+      <button onclick="showAll()">📜 Pokaż wszystkie</button>
+    </div>
+
+    <div id="factBox" class="fact-box">
+      <img id="factImage" src="" alt="Ciekawostka Minecraft">
+      <div id="factText" class="fact-text"></div>
+    </div>
+
+    <div id="allFacts" class="all-facts"></div>
+  </main>
+
+  <audio id="clickSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_252e9b725f.mp3?filename=click-124467.mp3"></audio>
+
+  <footer>
+    © 2025 Strona o Minecraft — Stworzona przez ChatGPT 💚
+  </footer>
+
+<script>
+const facts = {
+  mobs: [
+    { text: "Creeper powstał przez przypadek — twórca chciał zrobić świnię, ale źle wpisał wymiary modelu!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/2/28/Creeper.png" },
+    { text: "Enderman potrafi podnosić niektóre bloki — np. trawę i piasek!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/f/f2/Enderman_%28Minecraft%29.png" },
+    { text: "Wilki stają się agresywne, jeśli uderzysz jednego z nich!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/d/d3/Wolf.png" }
+  ],
+  blocks: [
+    { text: "Bloki miodu spowalniają gracza i nie pozwalają skakać wysoko!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/2/26/Honey_Block_JE2_BE2.png" },
+    { text: "Obsydian można zniszczyć tylko diamentowym lub netheritowym kilofem.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/0/0c/Obsidian_JE2_BE2.png" },
+    { text: "TNT eksploduje silniej, gdy jest podpalone przez Redstone!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/4/48/TNT_JE4_BE3.png" }
+  ],
+  biomes: [
+    { text: "Biom 'Mushroom Island' to jedyny biom, gdzie nie pojawiają się potwory nocne.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/e/e7/Mushroom_fields.png" },
+    { text: "W biomie 'Desert' nie znajdziesz żadnych drzew — tylko kaktusy i martwe krzaki.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/1/13/Desert.png" },
+    { text: "Najrzadszy biom to 'Modified Jungle Edge' — szansa na jego pojawienie to 0.0001%!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/5/5a/Jungle_Edge.png" }
+  ],
+  history: [
+    { text: "Pierwsza wersja Minecrafta została wydana 17 maja 2009 roku przez Markusa Perssona (Notcha).", img: "https://upload.wikimedia.org/wikipedia/commons/4/48/Markus_Persson_Minecraft_GDC_2011.jpg" },
+    { text: "W 2014 roku Mojang został kupiony przez Microsoft za 2,5 miliarda dolarów!", img: "https://upload.wikimedia.org/wikipedia/commons/5/51/Mojang_Studios_Logo_2020.png" },
+    { text: "Pierwszy boss — Wither — pojawił się w wersji 1.4.2 'Pretty Scary Update'.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/8/8f/Wither.png" }
+  ],
+  items: [
+    { text: "Topór z netheritu zadaje więcej obrażeń niż diamentowy miecz!", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/a/a3/Netherite_Axe_JE3_BE2.png" },
+    { text: "Łuk można wzmocnić zaklęciem 'Nieskończoność', by nie zużywać strzał.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/0/0b/Bow_JE3_BE2.png" },
+    { text: "Złote jabłko daje potężne efekty leczenia i ochrony.", img: "https://static.wikia.nocookie.net/minecraft_gamepedia/images/5/5c/Enchanted_Golden_Apple_JE2_BE2.png" }
+  ]
+};
+
+function playClick() {
+  document.getElementById('clickSound').play();
+}
+
+function showFact(category) {
+  playClick();
+  const list = facts[category];
+  const random = list[Math.floor(Math.random() * list.length)];
+  const box = document.getElementById('factBox');
+  const img = document.getElementById('factImage');
+  const text = document.getElementById('factText');
+  const all = document.getElementById('allFacts');
+  all.style.display = 'none';
+  img.src = random.img;
+  text.textContent = random.text;
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showAll() {
+  playClick();
+  const all = document.getElementById('allFacts');
+  all.innerHTML = '';
+  for (const cat in facts) {
+    facts[cat].forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'fact-card';
+      div.innerHTML = `<strong>${f.text}</strong><br><img src="${f.img}" width="150">`;
+      all.appendChild(div);
+    });
+  }
+  all.style.display = 'block';
+  all.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
